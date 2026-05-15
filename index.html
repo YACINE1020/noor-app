@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نور الهداية | الإصدار الشامل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --emerald-deep: #064e3b;
+            --emerald-light: #065f46;
+            --gold: #c5a059;
+            --gold-light: #e2c27d;
+            --cream: #fdfbf7;
+            --text-dark: #1a202c;
+            --glass: rgba(255, 255, 255, 0.95);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+
+        body {
+            background-color: var(--cream);
+            background-image: radial-gradient(circle at 2px 2px, var(--gold) 1px, transparent 0);
+            background-size: 30px 30px;
+            color: var(--text-dark);
+            font-family: 'Amiri', serif;
+            margin: 0; padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        nav {
+            background: var(--emerald-deep);
+            padding: 1rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border-bottom: 3px solid var(--gold);
+        }
+
+        .logo { font-family: 'Aref Ruqaa', serif; color: var(--gold); font-size: 1.8rem; }
+
+        .nav-links button {
+            background: rgba(255,255,255,0.1); border: 1px solid var(--gold); color: white;
+            padding: 8px 20px; border-radius: 25px; cursor: pointer;
+            font-size: 1rem; font-family: 'Amiri', serif;
+        }
+
+        .nav-links button:hover { background: var(--gold); color: var(--emerald-deep); }
+
+        /* Layout */
+        .container { padding: 2rem 5%; max-width: 1400px; margin: auto; }
+        .page { display: none; }
+        .active { display: block; animation: fadeIn 0.5s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Dashboard Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .tool-card {
+            background: var(--glass);
+            border-radius: 25px;
+            padding: 1.5rem;
+            border: 1px solid rgba(197, 160, 89, 0.2);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            display: flex; flex-direction: column;
+        }
+
+        .card-title {
+            color: var(--emerald-deep);
+            text-align: center;
+            font-family: 'Aref Ruqaa', serif;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--gold-light);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Prayer UI */
+        .prayer-list { display: flex; flex-direction: column; gap: 8px; }
+        .prayer-item {
+            display: flex; justify-content: space-between; padding: 12px 18px;
+            background: white; border-radius: 12px; border-right: 4px solid var(--gold);
+        }
+        .prayer-item b { color: var(--emerald-deep); }
+
+        /* New Tasbih Logic */
+        .tasbih-ui { text-align: center; }
+        .counter-circle {
+            width: 130px; height: 130px; border-radius: 50%;
+            background: radial-gradient(circle, var(--gold-light), var(--gold));
+            margin: 15px auto; display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; color: white; font-weight: bold;
+            cursor: pointer; user-select: none;
+            box-shadow: 0 8px 20px rgba(197, 160, 89, 0.3);
+            border: 4px solid white;
+        }
+        .counter-circle:active { transform: scale(0.92); }
+        
+        .tasbih-btns { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 10px; }
+        .tasbih-btns button { 
+            padding: 5px 12px; font-size: 0.9rem; border-radius: 15px; 
+            border: 1px solid var(--gold); background: white; cursor: pointer;
+        }
+        .tasbih-btns button.selected { background: var(--gold); color: white; }
+
+        /* Sunnah Checklist */
+        .checklist { text-align: right; }
+        .check-item { 
+            display: flex; align-items: center; gap: 10px; margin-bottom: 10px; 
+            padding: 8px; border-bottom: 1px inset #f0f0f0; cursor: pointer;
+        }
+        .check-item input { transform: scale(1.3); accent-color: var(--emerald-deep); }
+
+        /* Quran List */
+        .surah-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px; margin-top: 20px;
+        }
+        .surah-item {
+            background: white; padding: 15px; border-radius: 15px;
+            text-align: center; border: 1px solid #eee; cursor: pointer;
+        }
+        .surah-item:hover { border-color: var(--gold); transform: translateY(-3px); }
+
+        /* Reader Overlay */
+        #reader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #fffcf5; z-index: 2000; display: none; overflow-y: auto;
+        }
+        .reader-content {
+            max-width: 850px; margin: 60px auto; padding: 40px;
+            background: white; border: 10px double var(--gold); position: relative;
+        }
+        .ayah-txt { font-size: 2rem; line-height: 2.5; text-align: center; color: #2d3748; }
+        .ayah-end { color: var(--gold); margin: 0 8px; font-weight: bold; }
+
+        .btn-action {
+            background: var(--emerald-deep); color: white; border: none;
+            padding: 10px 20px; border-radius: 10px; cursor: pointer; font-family: 'Amiri';
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">نور الهداية</div>
+    <div class="nav-links">
+        <button onclick="showPage('home-page')">🏠 الرئيسية</button>
+        <button onclick="showPage('quran-page')">📖 المصحف</button>
+    </div>
+</nav>
+
+<div class="container">
+    <!-- الصفحة الرئيسية: تجمع كل الأدوات -->
+    <div id="home-page" class="page active">
+        <div class="main-grid">
+            <!-- أداة المسبحة - مصلحة بالكامل -->
+            <div class="tool-card">
+                <div class="card-title">📿 المسبحة الإلكترونية</div>
+                <div class="tasbih-ui">
+                    <p id="currentDhikr" style="font-weight: bold; color: var(--emerald-deep)">سبحان الله</p>
+                    <div class="counter-circle" id="tasbihCounter" onclick="handleTasbih()">0</div>
+                    <div class="tasbih-btns">
+                        <button onclick="setDhikr('سبحان الله', this)" class="selected">سبحان الله</button>
+                        <button onclick="setDhikr('الحمد لله', this)">الحمد لله</button>
+                        <button onclick="setDhikr('لا إله إلا الله', this)">التوحيد</button>
+                        <button onclick="setDhikr('الله أكبر', this)">الله أكبر</button>
+                    </div>
+                    <button onclick="resetTasbih()" style="margin-top:15px; background:none; border:none; color:red; cursor:pointer; text-decoration:underline">تصفير العداد</button>
+                </div>
+            </div>
+
+            <!-- مواقيت الصلاة -->
+            <div class="tool-card">
+                <div class="card-title">🕋 مواقيت الصلاة</div>
+                <div class="prayer-list" id="prayerContainer">
+                    <div class="prayer-item"><span>الفجر</span> <b id="p-Fajr">--:--</b></div>
+                    <div class="prayer-item"><span>الشروق</span> <b id="p-Sunrise">--:--</b></div>
+                    <div class="prayer-item"><span>الظهر</span> <b id="p-Dhuhr">--:--</b></div>
+                    <div class="prayer-item"><span>العصر</span> <b id="p-Asr">--:--</b></div>
+                    <div class="prayer-item"><span>المغرب</span> <b id="p-Maghrib">--:--</b></div>
+                    <div class="prayer-item"><span>العشاء</span> <b id="p-Isha">--:--</b></div>
+                </div>
+                <p id="locStatus" style="text-align:center; font-size:0.8rem; margin-top:10px; color:var(--gold)">جاري التحديث...</p>
+            </div>
+
+            <!-- سنن اليوم -->
+            <div class="tool-card">
+                <div class="card-title">✅ سنن اليوم والليل</div>
+                <div class="checklist">
+                    <div class="check-item"><input type="checkbox"> <span>سنة الفجر</span></div>
+                    <div class="check-item"><input type="checkbox"> <span>صلاة الضحى</span></div>
+                    <div class="check-item"><input type="checkbox"> <span>أذكار الصباح</span></div>
+                    <div class="check-item"><input type="checkbox"> <span>سنة الظهر</span></div>
+                    <div class="check-item"><input type="checkbox"> <span>أذكار المساء</span></div>
+                    <div class="check-item"><input type="checkbox"> <span>صلاة الوتر</span></div>
+                </div>
+            </div>
+
+            <!-- الحديث اليومي -->
+            <div class="tool-card" style="grid-column: 1 / -1;">
+                <div class="card-title">📜 من هدي النبي ﷺ</div>
+                <p id="hadithTxt" style="text-align:center; font-size:1.3rem; line-height:1.8; color:#444;">"خَيْرُكُمْ مَنْ تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ"</p>
+                <button class="btn-action" onclick="newHadith()" style="margin: 0 auto; display: block;">حديث آخر</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحة القرآن -->
+    <div id="quran-page" class="page">
+        <h1 style="text-align:center; font-family:'Aref Ruqaa'; color:var(--emerald-deep)">المصحف الشريف</h1>
+        <div class="surah-grid" id="surahList"></div>
+    </div>
+</div>
+
+<!-- عارض القراءة المصمم -->
+<div id="reader">
+    <div style="padding: 20px; position: sticky; top: 0; background: white; border-bottom: 2px solid var(--gold); display: flex; justify-content: space-between; align-items: center;">
+        <h2 id="readerTitle" style="margin:0; color:var(--emerald-deep)"></h2>
+        <button class="btn-action" onclick="closeReader()">إغلاق القراءة</button>
+    </div>
+    <div class="reader-content">
+        <div id="readerText" class="ayah-txt"></div>
+    </div>
+</div>
+
+<script>
+    // 1. مسبحة مصلحة (إصلاح القلتش)
+    let tCount = 0;
+    function handleTasbih() {
+        tCount++;
+        document.getElementById('tasbihCounter').innerText = tCount;
+        if(navigator.vibrate) navigator.vibrate(40);
+    }
+    function resetTasbih() { tCount = 0; document.getElementById('tasbihCounter').innerText = 0; }
+    function setDhikr(txt, btn) {
+        document.getElementById('currentDhikr').innerText = txt;
+        document.querySelectorAll('.tasbih-btns button').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        resetTasbih();
+    }
+
+    // 2. إدارة الصفحات
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    // 3. نظام القرآن
+    const surahs = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+
+    function initQuran() {
+        const container = document.getElementById('surahList');
+        surahs.forEach((s, i) => {
+            const d = document.createElement('div');
+            d.className = 'surah-item';
+            d.innerHTML = `<b>${i+1}</b><br>${s}`;
+            d.onclick = () => openSurah(i+1, s);
+            container.appendChild(d);
+        });
+    }
+
+    async function openSurah(id, name) {
+        const r = document.getElementById('reader');
+        const txt = document.getElementById('readerText');
+        document.getElementById('readerTitle').innerText = "سورة " + name;
+        txt.innerHTML = "جاري فتح السورة...";
+        r.style.display = 'block';
+
+        try {
+            const res = await fetch(`https://api.alquran.cloud/v1/surah/${id}`);
+            const json = await res.json();
+            const ayahs = json.data.ayahs.map(a => a.text + ` <span class="ayah-end">(${a.numberInSurah})</span> `).join("");
+            txt.innerHTML = ayahs;
+        } catch(e) { txt.innerText = "خطأ في تحميل السورة."; }
+    }
+    function closeReader() { document.getElementById('reader').style.display = 'none'; }
+
+    // 4. مواقيت الصلاة
+    function fetchPrayers() {
+        navigator.geolocation.getCurrentPosition(p => {
+            fetch(`https://api.aladhan.com/v1/timings?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&method=4`)
+            .then(res => res.json())
+            .then(d => {
+                const times = d.data.timings;
+                for(let k in times) {
+                    const el = document.getElementById('p-'+k);
+                    if(el) el.innerText = times[k];
+                }
+                document.getElementById('locStatus').innerText = "المواقيت محدثة حسب موقعك";
+            });
+        }, () => {
+            document.getElementById('locStatus').innerText = "يرجى تفعيل الموقع للمواقيت";
+        });
+    }
+
+    // 5. أحاديث
+    const hList = [
+        "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى.",
+        "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ.",
+        "لاَ يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ.",
+        "اتَّقِ اللَّهَ حَيْثُمَا كُنْتَ، وَأَتْبِعِ السَّيِّئَةَ الْحَسَنَةَ تَمْحُهَا."
+    ];
+    function newHadith() { document.getElementById('hadithTxt').innerText = hList[Math.floor(Math.random()*hList.length)]; }
+
+    window.onload = () => {
+        initQuran();
+        fetchPrayers();
+        newHadith();
+    };
+</script>
+</body>
+</html>
